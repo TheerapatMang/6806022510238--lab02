@@ -18,5 +18,5 @@ export interface Equipment { // TODO CP1
     id: number;
     name: string;
     status: Status;  
-    borrowedBy: string;
+    borrowedBy?: string;
 }
