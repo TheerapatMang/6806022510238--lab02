@@ -60,13 +60,14 @@ const render = (current: readonly Equipment[]): void => {
 //
 // ปุ่มในรายการ: ผูก click ที่ list ครั้งเดียว (event delegation)
 //   const button = event.target
-//   ถ้าไม่ใช่ HTMLButtonElement ให้ return
-//   const id = Number(button.dataset.id)
-//   เลือกฟังก์ชันตาม button.dataset.action: borrowItem / returnItem / removeItem
-//
-// ทุก event ห่อด้วย try/catch แล้วแสดงข้อความ error บนหน้าจอ
-//   catch (err) { showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด") }
+//   ถ้าไม่ใช่ HTMLButtonElement ให้ ") }
 // ทำสำเร็จให้ showMessage("") เพื่อซ่อนข้อความเก่า
 
 render(items);
 showMessage(`ยืมในชื่อ ${USER_ID}`, "info");
+return
+//   const id = Number(button.dataset.id)
+//   เลือกฟังก์ชันตาม button.dataset.action: borrowItem / returnItem / removeItem
+//
+// ทุก event ห่อด้วย try/catch แล้วแสดงข้อความ error บนหน้าจอ
+//   catch (err) { showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด

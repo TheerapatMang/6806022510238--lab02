@@ -21,7 +21,8 @@ function countHeld(items: readonly Equipment[], userId: string): number {
 
 /** คืนเฉพาะอุปกรณ์ที่ status เป็น "available" */
 export function listAvailable(items: readonly Equipment[]): Equipment[] {
-  return todo("CP2 listAvailable", items);
+  // return todo("CP2 listAvailable", items);
+    return items.filter((item) => item.status === "available");
 }
 
 /**
@@ -32,7 +33,21 @@ export function listAvailable(items: readonly Equipment[]): Equipment[] {
  * ไม่ผ่านข้อไหนให้ return false (ไม่ต้อง throw)
  */
 export function canBorrow(items: readonly Equipment[], id: number, userId: string): boolean {
-  return todo("CP2 canBorrow", items, id, userId, countHeld);
+  // return todo("CP2 canBorrow", items, id, userId, countHeld);
+    const item = items.find((x) => x.id === id )
+    if (!item){
+      return false;
+    }
+    if (item.status !== "available"){
+      return false;
+    }
+    const count = countHeld(items, userId);
+    if (count >= 3){
+      return false;
+  }
+
+    return true;
+    
 }
 
 // ---------- CP3 ----------
@@ -42,32 +57,75 @@ export function canBorrow(items: readonly Equipment[], id: number, userId: strin
  * ถ้า canBorrow เป็น false ให้ throw
  */
 export function borrowItem(items: readonly Equipment[], id: number, userId: string): Equipment[] {
-  return todo("CP3 borrowItem", items, id, userId);
+  // return todo("CP3 borrowItem", items, id, userId);
+  const item = items.find((x) => x.id === id )
+  if (!item || item.status === "borrowed"){
+    throw new Error ("Cannot Throw eror")
+  }
+  const myItems = items.filter(
+    (x) => x.borrowedBy === userId
+  );  
+  if (myItems.length >= 3 ) {
+    throw new Error (" Borrow limit reached")
+  }
+  return items.map((x) =>
+    x.id === id
+      ? { ...x, status: "borrowed", borrowedBy: userId }
+      : x
+  );
 }
-
 /**
  * คืน array ใหม่ที่ชิ้น id นี้กลับเป็น "available" และไม่มี borrowedBy
  * ถ้าไม่มี id นี้ หรือชิ้นนั้นไม่ได้ถูกยืมอยู่ ให้ throw
  */
 export function returnItem(items: readonly Equipment[], id: number): Equipment[] {
-  return todo("CP3 returnItem", items, id);
+  // return todo("CP3 returnItem", items, id);
+  const item = items.find((x) => x.id === id )
+  if (!item || item.status !== "borrowed"){
+    throw new Error ("can't return item");
+  }
+  return items.map((x) =>
+    x.id === id
+      ? { ...x, status: "available", borrowedBy: undefined }
+      : x
+  );
 }
 
 // ---------- CP4 ----------
 
-/**
- * คืน array ใหม่ที่มีอุปกรณ์ชิ้นใหม่ต่อท้าย status เป็น "available"
- * - ตัดช่องว่างหน้าหลังชื่อ (trim) ถ้าเหลือชื่อว่างให้ throw
- * - id = id ที่มากที่สุดในรายการ + 1 (รายการว่างได้ id 1)
- *   ระวัง: items.length + 1 ได้ id ซ้ำ หลังลบรายการกลางออก
- */
-export function addItem(items: readonly Equipment[], name: string): Equipment[] {
-  return todo("CP4 addItem", items, name);
-}
+  /**
+   * คืน array ใหม่ที่มีอุปกรณ์ชิ้นใหม่ต่อท้าย status เป็น "available"
+   * - ตัดช่องว่างหน้าหลังชื่อ (trim) ถ้าเหลือชื่อว่างให้ throw
+   * - id = id ที่มากที่สุดในรายการ + 1 (รายการว่างได้ id 1)
+   *   ระวัง: items.length + 1 ได้ id ซ้ำ หลังลบรายการกลางออก
+   */
+  export function addItem(items: readonly Equipment[], name: string): Equipment[] {
+    // return todo("CP4 addItem", items, name);
+    const cleanName = name.trim();
+    if (cleanName ===  ""){
+      throw new Error (" That is why ");
+    }
+    const maxID = items.reduce(
+      (max,x) => Math.max (max,x.id),
+      0
+    );
+    const newItem: Equipment = {
+      id : maxID + 1,
+      name : cleanName,
+      status : "available"
+    };
+    return [...items,newItem];
+    
+  }
 
 /** คืน array ใหม่ที่ไม่มีอุปกรณ์ id นี้ */
 export function removeItem(items: readonly Equipment[], id: number): Equipment[] {
-  return todo("CP4 removeItem", items, id);
+  // return todo("CP4 removeItem", items, id);
+  const item = items.find((x) => x.id === id )
+  if (!item){
+    throw new Error ("Item not found");
+  }
+  return items.filter((x) => x.id !== id);
 }
 
 // ตัวช่วยของ Starter Kit: ฟังก์ชันที่ยังไม่ได้เขียนจะ throw ข้อความนี้ให้เห็นในผลเทส
